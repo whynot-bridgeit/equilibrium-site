@@ -2,7 +2,7 @@
   "permissions": {
     "bash": ["git", "npm", "node"],
     "mcp": ["github"],
-    "read_files": ["**/*.md", "**/*.json", "**/*.js", "**/*.html"],
+    "read_files": ["**/*.md", "**/*.json", "**/*.js", "**/*.html", "**/*.ts", "**/*.tsx"],
     "write_files": ["claude/**", "**/*.md"],
     "web_access": false
   },
@@ -31,13 +31,65 @@
     "code_review": "claude-opus-4-8",
     "security_audit": "claude-opus-4-8"
   },
+  "agents": {
+    "code-reviewer": {
+      "description": "자동 코드 리뷰 에이전트",
+      "definition": "claude/agents/code-reviewer.md",
+      "model": "claude-opus-4-8",
+      "auto_trigger": true,
+      "trigger": "on_pr_created",
+      "skip_conditions": [
+        "label:skip-review",
+        "pr:draft",
+        "title:WIP"
+      ],
+      "checklist": [
+        "기능성 검증",
+        "코드 품질",
+        "테스트 커버리지",
+        "성능",
+        "보안",
+        "문서화"
+      ]
+    },
+    "security-auditor": {
+      "description": "보안 취약점 감지 에이전트",
+      "definition": "claude/agents/security-auditor.md",
+      "model": "claude-opus-4-8",
+      "auto_trigger": true,
+      "trigger": ["on_pr_created", "on_commit_push"],
+      "skip_conditions": [
+        "label:skip-security",
+        "path:docs/**"
+      ],
+      "checklist": [
+        "입력값 검증",
+        "SQL Injection",
+        "XSS",
+        "인증/인가",
+        "정보 노출",
+        "의존성",
+        "암호화",
+        "CORS/CSRF",
+        "에러 처리",
+        "환경 설정"
+      ]
+    }
+  },
   "auto_features": {
     "commit_messages": true,
     "pr_descriptions": true,
-    "type_checking": true
+    "type_checking": true,
+    "code_review": true,
+    "security_audit": true
   },
   "documentation": {
     "update_claude_md": true,
     "track_decisions": true
+  },
+  "notification": {
+    "on_review_complete": true,
+    "on_critical_issue": true,
+    "slack_channel": "#code-review"
   }
 }

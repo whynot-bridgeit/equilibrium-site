@@ -237,6 +237,197 @@ equilibrium-site/
 
 ---
 
+---
+
+## 🤖 에이전트 시스템 (자동 AI 검사)
+
+### 활성 에이전트
+
+#### 1. Code Reviewer 에이전트
+**역할**: PR 생성 시 자동으로 코드 리뷰 수행
+
+**검사 항목**:
+- ✅ 기능성 검증
+- ✅ 코드 품질 (스타일, 네이밍, 복잡도)
+- ✅ 테스트 커버리지 (70% 이상)
+- ✅ 성능 최적화
+- ✅ 보안 기본 검사
+- ✅ 문서화 완성도
+
+**자동 실행**:
+```
+git push origin feature/my-feature
+↓
+PR 생성
+↓
+Code Reviewer 에이전트 자동 시작
+↓
+PR 코멘트로 결과 표시
+```
+
+**수동 실행**:
+```bash
+/code-review              # 현재 변경사항 리뷰
+/code-review --pr 123     # 특정 PR 리뷰
+```
+
+**리뷰 결과**:
+- ✅ Approve: 모든 항목 통과 (병합 가능)
+- ⚠️ Request Changes: 개선 필요 사항 코멘트
+
+---
+
+#### 2. Security Auditor 에이전트
+**역할**: 보안 취약점 자동 감지 및 보고
+
+**검사 항목**:
+- 🔴 Critical: SQL Injection, XSS, 하드코딩 비밀번호
+- 🟠 High: 약한 해싱, 입력 검증 부족, CORS 미설정
+- 🟡 Medium: 에러 메시지 노출, 로깅 부족
+- 🟢 Low: 권장 헤더, 최신 라이브러리
+
+**자동 실행**:
+```
+커밋 푸시 또는 PR 생성
+↓
+Security Auditor 에이전트 자동 시작
+↓
+취약점 발견 시 GitHub 이슈로 보고
+```
+
+**수동 실행**:
+```bash
+/security-review          # 현재 코드 보안 검사
+/security-review --pr 123 # 특정 PR 검사
+```
+
+**결과**:
+- ✅ Pass: 보안 문제 없음
+- ⚠️ Issues Found: 취약점 코멘트 표시
+
+---
+
+### 에이전트 실행 흐름
+
+```
+개발자 코드 작성
+    ↓
+커밋 & 푸시 (선택: hooks 검사)
+    ↓
+PR 생성
+    ↓
+┌─────────────────────────┐
+│ 에이전트 자동 실행      │
+├─────────────────────────┤
+│ • Code Reviewer         │
+│ • Security Auditor      │
+└─────────────────────────┘
+    ↓
+PR 코멘트에 결과 표시
+    ↓
+개발자 수정 (필요시)
+    ↓
+모든 검사 통과
+    ↓
+병합 가능
+```
+
+---
+
+### 에이전트 설정
+
+**위치**: `claude/settings.json`
+
+```json
+"agents": {
+  "code-reviewer": {
+    "auto_trigger": true,
+    "trigger": "on_pr_created",
+    "skip_conditions": ["label:skip-review", "pr:draft"]
+  },
+  "security-auditor": {
+    "auto_trigger": true,
+    "trigger": ["on_pr_created", "on_commit_push"],
+    "skip_conditions": ["label:skip-security"]
+  }
+}
+```
+
+**에이전트 설정 변경**:
+```bash
+# 에이전트 자동 실행 비활성화
+# settings.json에서 "auto_trigger": false 로 변경
+
+# 또는 PR에 라벨 추가
+# GitHub: Add label → "skip-review" 또는 "skip-security"
+```
+
+---
+
+### 에이전트 피드백 활용
+
+#### Code Reviewer 코멘트
+```
+⚠️ High: 테스트 커버리지 부족
+
+파일: src/utils/helper.js
+문제: 새로운 함수 calculateTotal() 테스트 없음
+
+수정: testing.md 참고하여 테스트 추가
+```
+
+**대응 방법**:
+1. 코멘트 읽기
+2. 제안된 수정 적용
+3. 커밋 및 푸시
+4. 에이전트가 자동으로 재검토
+
+#### Security Auditor 코멘트
+```
+🚨 Critical: SQL Injection 취약점
+
+파일: src/db/queries.js (라인 45)
+문제: 직접 SQL 문자열 연결
+
+수정안:
+const query = 'SELECT * FROM users WHERE id = $1';
+db.query(query, [userId]);
+```
+
+**대응 방법**:
+1. 즉시 수정 필요 (Critical)
+2. 수정 후 푸시
+3. 재검사 요청 (자동 또는 수동)
+
+---
+
+### 에이전트 비활성화
+
+특정 PR/커밋에서 에이전트를 건너뛰려면:
+
+```bash
+# PR 설명에 추가
+[skip-review]
+[skip-security]
+
+# 또는 GitHub에서 라벨 추가
+# Labels: skip-review, skip-security
+
+# 또는 커밋 메시지
+git commit -m "docs: update README
+
+[skip-agents]
+"
+```
+
+---
+
 ## 📞 지원
 
-각 단계별 구현에 대한 자세한 가이드는 해당 섹션의 파일을 참조하세요.
+각 단계별 구현에 대한 자세한 가이드:
+- **기초 설정**: `claude/settings.json`, `.mcp.json`
+- **개발 규칙**: `claude/rules/`
+- **자동화**: `claude/commands/`
+- **에이전트**: `claude/agents/` 및 `claude/commands/run-agents.md`
+- **배포**: `claude/skills/deploy/`
+- **훅**: `claude/hooks/`
