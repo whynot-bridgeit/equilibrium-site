@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "github": {
+      "command": "mcp",
+      "args": ["github"],
+      "env": {
+        "GITHUB_TOKEN": "${GITHUB_TOKEN}"
+      },
+      "config": {
+        "repository": "whynot-bridgeit/equilibrium-site",
+        "owner": "whynot-bridgeit",
+        "repo": "equilibrium-site"
+      }
+    }
+  },
+  "integrations": {
+    "github": {
+      "enabled": true,
+      "auto_pr_description": true,
+      "auto_issue_linking": true
+    }
+  }
+}

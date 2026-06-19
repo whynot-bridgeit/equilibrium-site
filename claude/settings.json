@@ -1,0 +1,43 @@
+{
+  "permissions": {
+    "bash": ["git", "npm", "node"],
+    "mcp": ["github"],
+    "read_files": ["**/*.md", "**/*.json", "**/*.js", "**/*.html"],
+    "write_files": ["claude/**", "**/*.md"],
+    "web_access": false
+  },
+  "tools": {
+    "priority_read_only": [
+      "Read",
+      "Grep",
+      "Glob"
+    ],
+    "bash_allowed": [
+      "git status",
+      "git log",
+      "git diff",
+      "npm test",
+      "npm run lint"
+    ]
+  },
+  "hooks": {
+    "pre_commit": "claude/hooks/validate-bash.sh",
+    "post_tool": {
+      "Bash": "log_command_execution"
+    }
+  },
+  "model": {
+    "default": "claude-haiku-4-5-20251001",
+    "code_review": "claude-opus-4-8",
+    "security_audit": "claude-opus-4-8"
+  },
+  "auto_features": {
+    "commit_messages": true,
+    "pr_descriptions": true,
+    "type_checking": true
+  },
+  "documentation": {
+    "update_claude_md": true,
+    "track_decisions": true
+  }
+}
